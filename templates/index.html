@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SINAU BROS - PKN</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <div id="game-wrapper">
+    <canvas id="gameCanvas" width="960" height="540"></canvas>
+
+    <!-- HUD Atas -->
+    <div id="hud" class="hidden">
+      <div class="hud-pill" id="hud-lives">❤️ ❤️ ❤️</div>
+      <div class="hud-pill hud-shield hidden" id="hud-shield">🛡️ PERISAI</div>
+      <div class="hud-pill hud-magnet hidden" id="hud-magnet">🧲 <span id="hud-magnet-time">0</span>s</div>
+      <div class="hud-pill">🗺️ LVL <span id="hud-level">1</span></div>
+      <div class="hud-pill">⏱️ <span id="hud-time">0</span>s</div>
+      <div class="hud-pill">🪙 <span id="hud-coins">0</span></div>
+      <div class="hud-pill">★ <span id="hud-score">0</span></div>
+      <div class="hud-pill">? <span id="hud-quiz">0</span>/<span id="hud-quiz-total">8</span></div>
+      <div class="hud-actions">
+        <button id="btn-shop-hud" class="hud-btn hud-shop-btn" title="Toko Koin">🛒</button>
+        <button id="btn-mute-hud" class="hud-btn" title="Suara">🔊</button>
+        <button id="btn-pause-hud" class="hud-btn" title="Pengaturan / Pause">⚙️</button>
+      </div>
+    </div>
+
+    <!-- Bar HP Bos (Muncul di Arena Bos) -->
+    <div id="boss-hud" class="hidden">
+      <div id="boss-name">⚔️ BOSS: SPHINX GURUN</div>
+      <div class="boss-hp-track">
+        <div id="boss-hp-bar" class="boss-hp-bar"></div>
+      </div>
+      <div id="boss-hint">Sundul balok ⚔️ untuk kuis beruntun &amp; serang Bos!</div>
+    </div>
+
+    <!-- Notifikasi Lencana Prestasi (Toast) -->
+    <div id="achievement-toast" class="hidden">
+      <div class="toast-icon">🏅</div>
+      <div>
+        <div id="toast-title" class="toast-title">LENCANA TERBUKA!</div>
+        <div id="toast-desc" class="toast-desc">+20 Koin</div>
+      </div>
+    </div>
+
+    <!-- Banner Pengumuman Zona -->
+    <div id="zone-banner" class="hidden">
+      <div id="zone-title">LEVEL 1: PEGUNUNGAN SIANG</div>
+      <div id="zone-sub">Fokus &amp; kumpulkan koin!</div>
+    </div>
+
+    <!-- Layar Judul -->
+    <div id="screen-title" class="overlay">
+      <div class="title-layout">
+        <div class="hero-preview">
+          <canvas id="heroPreviewCanvas" width="160" height="200"></canvas>
+        </div>
+        <div class="title-panel">
+        <h1 class="game-title">
+            <span class="title-yellow">SINAU BROS</span><br />
+            <span class="title-white">PKN</span>
+        </h1>
+          <p class="game-subtitle">Petualangan PPKn Kelas XI Semester 1</p>
+
+          <div class="menu-selectors">
+            <select id="select-topic" class="retro-select" title="Pilih Materi">
+              <option value="all">📚 Mode Petualangan (3 Level)</option>
+              <option value="1">📚 Latihan: Penerapan &amp; Hubungan Sila</option>
+              <option value="2">📚 Latihan: Nilai &amp; Ciri Ideologi</option>
+              <option value="3">📚 Latihan: Pancasila &amp; Konstitusi</option>
+            </select>
+            <select id="select-difficulty" class="retro-select" title="Tingkat Kesulitan">
+              <option value="mudah">⚡ Mudah (25 dtk)</option>
+              <option value="sedang" selected>⚡ Sedang (18 dtk)</option>
+              <option value="sulit">🔥 Sulit (12 dtk)</option>
+            </select>
+          </div>
+
+          <div class="menu-buttons">
+            <button id="btn-start" class="retro-btn btn-lime">MULAI BERMAIN</button>
+            <div class="menu-row">
+              <button id="btn-leaderboard" class="retro-btn btn-gold">🏆 PERINGKAT</button>
+              <button id="btn-achievements" class="retro-btn btn-gold">🏅 LENCANA</button>
+            </div>
+            <div class="menu-row">
+              <button id="btn-skin" class="retro-btn btn-white">👕 KLASIK</button>
+              <button id="btn-howto" class="retro-btn btn-white">CARA MAIN</button>
+            </div>
+            <button id="btn-sound" class="retro-btn btn-white" style="padding:9px;">🔊 SUARA: ON</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Lencana Prestasi -->
+    <div id="modal-achievements" class="overlay hidden">
+      <div class="retro-card">
+        <h2 class="card-title">🏅 LENCANA PRESTASI</h2>
+        <p class="card-desc" style="margin-bottom:10px;">
+          Akumulasi Koin Terkumpul: <strong id="ach-total-coins">0</strong> 🪙
+        </p>
+        <div id="achievements-list" class="achievements-grid"></div>
+        <button id="btn-close-achievements" class="retro-btn btn-lime" style="width:100%; margin-top:14px;">TUTUP</button>
+      </div>
+    </div>
+
+    <!-- Modal Papan Peringkat -->
+    <div id="modal-leaderboard" class="overlay hidden">
+      <div class="retro-card">
+        <h2 class="card-title">🏆 PAPAN PERINGKAT</h2>
+        <div class="leaderboard-wrap">
+          <table class="leaderboard-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>NAMA</th>
+                <th>SKOR</th>
+                <th>MATERI</th>
+                <th>LEVEL</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboard-body"></tbody>
+          </table>
+        </div>
+        <button id="btn-close-leaderboard" class="retro-btn btn-lime" style="width:100%; margin-top:14px;">TUTUP</button>
+      </div>
+    </div>
+
+    <!-- Modal Cara Bermain -->
+    <div id="modal-howto" class="overlay hidden">
+      <div class="retro-card">
+        <h2 class="card-title">CARA BERMAIN</h2>
+        <p class="card-desc">
+          Jelajahi 3 dunia <strong>Sinau PKN</strong> (8 soal PPKn per level)! Di ujung level, kalahkan <strong>Bos Penjaga</strong>
+          dengan menghindari tembakannya lalu sundul balok <strong>⚔️</strong> untuk menjawab <strong>2–3 soal beruntun</strong> agar pintu
+          <strong>FINISH</strong> terbuka. Raih <strong>Lencana Prestasi</strong> untuk bonus koin otomatis!
+        </p>
+
+        <div class="controls-grid">
+          <div class="control-box">
+            <h3>Laptop / PC</h3>
+            <p><kbd>←</kbd> <kbd>→</kbd> atau <kbd>A</kbd> <kbd>D</kbd> bergerak</p>
+            <p><kbd>Spasi</kbd> <kbd>W</kbd> <kbd>↑</kbd> melompat | <kbd>Esc</kbd> pause</p>
+          </div>
+          <div class="control-box">
+            <h3>HP / Tablet</h3>
+            <p>Tombol <strong>◀ ▶</strong> di kiri bawah untuk bergerak, tombol <strong>LOMPAT</strong> di kanan bawah. Sundul balok <strong>?</strong> dan <strong>⚔️</strong> dari bawah.</p>
+          </div>
+        </div>
+
+        <button id="btn-close-howto" class="retro-btn btn-lime">MENGERTI</button>
+      </div>
+    </div>
+
+    <!-- Modal Pause / Pengaturan -->
+    <div id="modal-pause" class="overlay hidden">
+      <div class="retro-card" style="max-width: 440px; text-align: center;">
+        <h2 class="card-title">⚙️ PENGATURAN</h2>
+        <p class="card-desc" style="margin-bottom: 14px;">Permainan dijeda sementara.</p>
+        <div class="menu-buttons">
+          <button id="btn-resume" class="retro-btn btn-lime">▶️ LANJUTKAN</button>
+          <button id="btn-pause-sound" class="retro-btn btn-gold">🔊 SUARA: ON</button>
+          <button id="btn-pause-restart" class="retro-btn btn-white">🔄 ULANG LEVEL</button>
+          <button id="btn-pause-menu" class="retro-btn btn-white">🏠 MENU UTAMA</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Toko Koin -->
+    <div id="modal-shop" class="overlay hidden">
+      <div class="retro-card shop-card">
+        <div class="shop-header">
+          <h2 class="card-title">🛒 TOKO KOIN</h2>
+          <div class="shop-balance">🪙 Koinmu: <span id="shop-coins">0</span></div>
+        </div>
+
+        <h3 class="shop-section-title">Bantuan Kuis &amp; Nyawa</h3>
+        <div class="shop-grid">
+          <div class="shop-item">
+            <div class="shop-item-name">✂️ 50:50</div>
+            <div class="shop-item-desc">Hapus 2 jawaban salah saat kuis</div>
+            <div class="shop-item-owned">Dimiliki: <span id="owned-5050">0</span></div>
+            <button id="buy-5050" class="retro-btn btn-gold shop-buy-btn">5 KOIN</button>
+          </div>
+          <div class="shop-item">
+            <div class="shop-item-name">⏭️ Skip Soal</div>
+            <div class="shop-item-desc">Lewati soal sulit &amp; langsung benar</div>
+            <div class="shop-item-owned">Dimiliki: <span id="owned-skip">0</span></div>
+            <button id="buy-skip" class="retro-btn btn-gold shop-buy-btn">8 KOIN</button>
+          </div>
+          <div class="shop-item">
+            <div class="shop-item-name">❤️ +1 Nyawa</div>
+            <div class="shop-item-desc">Tambah nyawa (maks. 5 ❤️)</div>
+            <div class="shop-item-owned">Nyawa: <span id="owned-lives">3</span>/5</div>
+            <button id="buy-life" class="retro-btn btn-gold shop-buy-btn">10 KOIN</button>
+          </div>
+        </div>
+
+        <h3 class="shop-section-title">👕 Kustomisasi Skin Karakter</h3>
+        <div id="shop-skins" class="shop-grid skins-grid"></div>
+
+        <button id="btn-close-shop" class="retro-btn btn-lime" style="width:100%; margin-top:12px;">LANJUT BERMAIN</button>
+      </div>
+    </div>
+
+    <!-- Modal Kuis PPKn (Normal & Pertarungan Bos Beruntun) -->
+    <div id="modal-quiz" class="overlay hidden">
+      <div class="retro-card quiz-card">
+        <div class="quiz-header">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span id="quiz-badge" class="badge">SOAL #1</span>
+            <span id="quiz-combo" class="combo-badge hidden">🔥 COMBO x2</span>
+          </div>
+          <span id="quiz-topic" class="topic-label">Penerapan Sila</span>
+        </div>
+
+        <div id="quiz-question-view">
+          <div class="quiz-timer-row">
+            <div class="quiz-timer-track">
+              <div id="quiz-timer-bar" class="quiz-timer-bar"></div>
+            </div>
+            <span id="quiz-timer-text" class="quiz-timer-text">18s</span>
+          </div>
+
+          <div class="quiz-lifelines">
+            <button id="btn-use-5050" class="lifeline-btn">✂️ 50:50 (<span id="quiz-count-5050">0</span>)</button>
+            <button id="btn-use-skip" class="lifeline-btn">⏭️ Skip Soal (<span id="quiz-count-skip">0</span>)</button>
+          </div>
+          <p id="quiz-question" class="quiz-question"></p>
+          <div id="quiz-options" class="quiz-options"></div>
+        </div>
+
+        <div id="quiz-feedback-view" class="hidden">
+          <h2 id="feedback-title" class="feedback-title">JAWABANMU BENAR!</h2>
+          <div id="feedback-points" class="feedback-points">+100 POIN</div>
+          <p id="feedback-answer" class="feedback-answer"></p>
+          <p id="feedback-explanation" class="feedback-explanation"></p>
+          <button id="btn-quiz-next" class="retro-btn btn-lime">LANJUT</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Selesai / Game Over -->
+    <div id="modal-end" class="overlay hidden">
+      <div class="retro-card end-card">
+        <h2 id="end-title" class="card-title">MISI SELESAI!</h2>
+        <div id="end-stars" class="end-stars">⭐⭐⭐</div>
+        <p id="end-subtitle" class="card-desc"></p>
+
+        <div class="stats-grid stats-grid-4">
+          <div class="stat-item">
+            <span class="stat-label">SKOR AKHIR</span>
+            <span id="end-score" class="stat-value">0</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">KOIN</span>
+            <span id="end-coins" class="stat-value">0</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">BENAR</span>
+            <span id="end-correct" class="stat-value" style="color:#2b8a3e;">0</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">SALAH</span>
+            <span id="end-wrong" class="stat-value" style="color:#c92a2a;">0</span>
+          </div>
+        </div>
+
+        <div id="save-score-box" class="save-score-box">
+          <input id="player-name-input" type="text" maxlength="14" placeholder="Masukkan namamu..." />
+          <button id="btn-save-score" class="retro-btn btn-gold shop-buy-btn">SIMPAN SKOR</button>
+        </div>
+        <div id="save-score-msg" class="save-score-msg hidden">✅ Skor tersimpan di Papan Peringkat!</div>
+
+        <div id="python-report">Memuat ringkasan hasil...</div>
+
+        <div class="menu-buttons">
+          <button id="btn-next-level" class="retro-btn btn-lime hidden">➡️ LEVEL BERIKUTNYA</button>
+          <button id="btn-continue-cp" class="retro-btn btn-gold hidden">🚩 LANJUT DARI CHECKPOINT</button>
+          <button id="btn-review" class="retro-btn btn-white">📖 LIHAT PEMBAHASAN</button>
+          <div class="menu-row">
+            <button id="btn-restart" class="retro-btn btn-lime">ULANG LEVEL</button>
+            <button id="btn-back-menu" class="retro-btn btn-white">MENU UTAMA</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Review Pembahasan Soal -->
+    <div id="modal-review" class="overlay hidden">
+      <div class="retro-card">
+        <h2 class="card-title">📖 PEMBAHASAN SOAL</h2>
+        <div id="review-list" class="review-list"></div>
+        <button id="btn-close-review" class="retro-btn btn-lime" style="width:100%; margin-top:12px;">KEMBALI</button>
+      </div>
+    </div>
+
+    <!-- Kontrol Sentuh Mobile -->
+    <div id="touch-controls" class="hidden">
+      <div class="touch-left-group">
+        <button id="touch-left" class="touch-btn">◀</button>
+        <button id="touch-right" class="touch-btn">▶</button>
+      </div>
+      <button id="touch-jump" class="touch-btn touch-jump">LOMPAT</button>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
