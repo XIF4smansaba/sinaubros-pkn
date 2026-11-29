@@ -249,49 +249,16 @@ body {
   padding: 16px;
 }
 
-/* Layar Judul: Background berlapis retro & posisi tombol di tengah-bawah */
-  #screen-title {
-    align-items: center;
-    justify-content: center;
-    padding-top: 24px;
-    background:
-      /* Matahari bersinar */
-      radial-gradient(circle at 82% 14%, #fff3bf 0%, #ffe066 7%, rgba(255, 224, 102, 0.35) 16%, transparent 28%),
-      /* Awan lembut */
-      radial-gradient(ellipse 65px 22px at 22% 18%, rgba(255, 255, 255, 0.9) 60%, transparent 62%),
-      radial-gradient(ellipse 50px 18px at 28% 16%, rgba(255, 255, 255, 0.9) 60%, transparent 62%),
-      radial-gradient(ellipse 70px 20px at 74% 28%, rgba(255, 255, 255, 0.85) 60%, transparent 62%),
-      /* Bukit hijau melengkung */
-      radial-gradient(ellipse 75% 18% at 20% 80%, #82c91e 50%, transparent 51%),
-      radial-gradient(ellipse 85% 22% at 85% 81%, #74b816 50%, transparent 51%),
-      /* Lapisan langit, rumput, dan tanah */
-      linear-gradient(
-        180deg,
-        #3b9ae1 0%,
-        #68bde1 38%,
-        #c8eefc 76%,
-        #5c940d 76%,
-        #5c940d 79%,
-        #9c4a1a 79%,
-        #7c3710 100%
-      );
-  }
+#screen-title { background: rgba(15, 23, 42, 0.12); }
 
-  .overlay {
-    padding: 10px 12px;
-  }
-
-  .retro-card {
-    padding: 16px 18px;
-    max-height: 92dvh;
-  }
-
-  .title-layout {
-    flex-direction: column;
-    gap: 14px;
-    padding: 0 10px;
-    margin-top: 18px;
-  }
+.title-layout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  width: 100%;
+  max-width: 800px;
+}
 
 .hero-preview {
   display: flex;
@@ -693,7 +660,7 @@ kbd {
 }
 .touch-jump { width: auto; padding: 0 18px; border-radius: 30px; font-size: 11px; }
 
-/* Responsif HP (Mode Tegak / Potret - Penuh Tanpa Celah Atas) */
+/* Responsif HP (Mode Tegak / Potret) */
 @media (max-width: 768px) and (orientation: portrait) {
   html, body {
     height: 100dvh;
@@ -750,7 +717,7 @@ kbd {
     order: 3;
     position: static;
     width: 100%;
-    padding: 216px 22px 16px;
+    padding: 36px 22px 16px;
     pointer-events: auto;
   }
 
@@ -762,11 +729,28 @@ kbd {
   }
   .touch-jump { width: auto; padding: 0 24px; font-size: 12px; }
 
-  /* Layar Judul penuh dari atas ke bawah, posisi konten agak ke atas-tengah */
+  /* Layar Judul: Background berlapis retro & posisi tombol di tengah-bawah */
   #screen-title {
-    align-items: flex-start;
-    padding-top: 28px;
-    background: linear-gradient(180deg, #68bde1 0%, #c8eefc 75%, #82c91e 75%, #9c4a1a 90%);
+    align-items: center;
+    justify-content: center;
+    padding-top: 24px;
+    background:
+      radial-gradient(circle at 82% 14%, #fff3bf 0%, #ffe066 7%, rgba(255, 224, 102, 0.35) 16%, transparent 28%),
+      radial-gradient(ellipse 65px 22px at 22% 18%, rgba(255, 255, 255, 0.9) 60%, transparent 62%),
+      radial-gradient(ellipse 50px 18px at 28% 16%, rgba(255, 255, 255, 0.9) 60%, transparent 62%),
+      radial-gradient(ellipse 70px 20px at 74% 28%, rgba(255, 255, 255, 0.85) 60%, transparent 62%),
+      radial-gradient(ellipse 75% 18% at 20% 80%, #82c91e 50%, transparent 51%),
+      radial-gradient(ellipse 85% 22% at 85% 81%, #74b816 50%, transparent 51%),
+      linear-gradient(
+        180deg,
+        #3b9ae1 0%,
+        #68bde1 38%,
+        #c8eefc 76%,
+        #5c940d 76%,
+        #5c940d 79%,
+        #9c4a1a 79%,
+        #7c3710 100%
+      );
   }
 
   .overlay {
@@ -778,7 +762,13 @@ kbd {
     max-height: 92dvh;
   }
 
-  .title-layout { flex-direction: column; gap: 10px; padding: 0 8px; }
+  .title-layout {
+    flex-direction: column;
+    gap: 14px;
+    padding: 0 10px;
+    margin-top: 18px;
+  }
+
   .hero-preview, #heroPreviewCanvas { width: 96px; height: 120px; }
   .title-panel { width: 100%; text-align: center; }
   .game-title { font-size: 22px; }
